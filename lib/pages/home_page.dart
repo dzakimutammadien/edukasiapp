@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../widgets/emotion_button.dart';
+import '../models/activity_data.dart';
+import './activity_page.dart';
 
 class HomePage extends StatefulWidget {
   @override
@@ -18,6 +20,7 @@ class _HomePageState extends State<HomePage> {
 
   List<bool> isEmotionSelected = List.generate(6, (index) => false);
   TextEditingController storyController = TextEditingController();
+  String? selectedEmotionForActivity;
 
   @override
   Widget build(BuildContext context) {
@@ -97,13 +100,20 @@ class _HomePageState extends State<HomePage> {
                       onPressed: () {
                         setState(() {
                           isEmotionSelected[index] = !isEmotionSelected[index];
+                          if (isEmotionSelected[index]) {
+                            selectedEmotionForActivity = emotions[index]['label']!;
+                          } else {
+                            selectedEmotionForActivity = null;
+                          }
                         });
                       },
                     );
                   },
                 ),
               ),
-              SizedBox(height: 20),
+              
+              // Section Aktivitas Seru (Muncul jika ada emosi terpilih)
+              if (selectedEmotionForActivity != null) _buildActivitySection(),
               
               // Kotak Mau Bercerita
               Container(
@@ -173,8 +183,84 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  Widget _buildActivitySection() {
+    return Column(
+      children: [
+        SizedBox(height: 20),
+        Container(
+          padding: EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.blue[50],
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(color: Colors.blue[100]!),
+          ),
+          child: Column(
+            children: [
+              Text(
+                'Kamu merasa [$selectedEmotionForActivity] hari ini',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.blue[800],
+                ),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: 8),
+              Text(
+                'Mau coba AKTIVITAS SERU yang cocok buat kamu?',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Colors.blue[700],
+                ),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  OutlinedButton(
+                    onPressed: () {
+                      setState(() {
+                        selectedEmotionForActivity = null;
+                      });
+                    },
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.grey,
+                      side: BorderSide(color: Colors.grey),
+                      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                    ),
+                    child: Text('Nanti Dulu'),
+                  ),
+                  ElevatedButton(
+                    onPressed: () {
+                      final activities = getActivitiesByEmotion(selectedEmotionForActivity!);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => ActivityPage(
+                            selectedEmotion: selectedEmotionForActivity!,
+                            activities: activities,
+                          ),
+                        ),
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.blue,
+                      foregroundColor: Colors.white,
+                      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                    ),
+                    child: Text('Coba Aktivitas'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   void _saveData(BuildContext context) {
-    // Cek emosi yang dipilih
     List<String> selectedEmotions = [];
     for (int i = 0; i < emotions.length; i++) {
       if (isEmotionSelected[i]) {
@@ -184,7 +270,6 @@ class _HomePageState extends State<HomePage> {
 
     String story = storyController.text.trim();
     
-    // Tampilkan hasil
     String message = '';
     if (selectedEmotions.isEmpty && story.isEmpty) {
       message = 'Tidak ada data yang disimpan.';
@@ -205,12 +290,6 @@ class _HomePageState extends State<HomePage> {
         backgroundColor: Colors.green,
       ),
     );
-
-    // Reset form (opsional)
-    // setState(() {
-    //   isEmotionSelected = List.generate(6, (index) => false);
-    //   storyController.clear();
-    // });
   }
 
   @override

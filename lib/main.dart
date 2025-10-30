@@ -37,16 +37,9 @@ class _MainNavigationState extends State<MainNavigation> {
     ProfilePage(),
   ];
 
-  final List<String> _pageTitles = [
-    'Home',
-    'Edukasi',
-    'Profil',
-  ];
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-     
       body: _pages[_currentIndex],
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
