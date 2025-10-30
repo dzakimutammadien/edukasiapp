@@ -8,6 +8,14 @@ class User {
     required this.gender,
     required this.age,
   });
+
+  User copyWith({String? name, String? gender, int? age}) {
+    return User(
+      name: name ?? this.name,
+      gender: gender ?? this.gender,
+      age: age ?? this.age,
+    );
+  }
 }
 
 // Data dummy user
